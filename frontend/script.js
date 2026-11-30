@@ -42,6 +42,11 @@
 
   function update() {
     track.style.transform = `translate3d(${-page * visible * cardStep}px, 0, 0)`;
+    const startIdx = page * visible;
+    const endIdx = startIdx + visible;
+    cards.forEach((card, index) => {
+      card.classList.toggle('is-slider-active', index >= startIdx && index < endIdx);
+    });
     [...dotsWrap.children].forEach((dot, index) => {
       dot.classList.toggle('active', index === page);
       dot.setAttribute('aria-current', index === page ? 'true' : 'false');
@@ -49,6 +54,9 @@
     prev.disabled = page === 0;
     next.disabled = page === pages - 1;
     current.textContent = String(Math.min(page * visible + 1, cards.length)).padStart(2, '0');
+    viewport.dispatchEvent(new CustomEvent('g13:slider-change', {
+      detail: { page, pages, visible, startIdx, endIdx }
+    }));
   }
 
   function goTo(nextPage) {

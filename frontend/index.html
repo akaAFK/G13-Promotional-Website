@@ -26,6 +26,7 @@
 </head>
 <body>
   <div class="site-noise" aria-hidden="true"></div>
+  <div class="g13-scroll-rail" aria-hidden="true"><span class="g13-scroll-rail__bar" id="g13ScrollRail"></span></div>
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="G13 home">
       <span class="brand-mark">G<span>13</span></span>
@@ -42,7 +43,7 @@
   </header>
 
   <main>
-    <section class="hero-section" aria-labelledby="hero-title">
+    <section class="hero-section" aria-labelledby="hero-title" data-scroll-scene="hero">
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <canvas class="g13-particles" id="g13Particles" aria-hidden="true"></canvas>
@@ -68,14 +69,73 @@
       <div class="ember-field" aria-hidden="true"></div>
     </section>
 
-    <section class="intro-strip" aria-label="Game highlights">
+    <section class="intro-strip" aria-label="Game highlights" data-scroll-scene="intro">
       <div class="intro-stat"><strong>01</strong><span>ONE BRUTAL<br/>WORLD</span></div>
       <div class="intro-stat"><strong>06</strong><span>UNLIKELY<br/>ALLIES</span></div>
       <div class="intro-stat"><strong>∞</strong><span>WAYS TO<br/>SURVIVE</span></div>
       <div class="intro-statement">A WORLD THAT <em>LEARNS</em> HOW YOU KILL.</div>
     </section>
+<<<<<<< HEAD
+=======
 
-    <section class="section world-section" id="world">
+    <section class="g13-scene" id="descent" aria-label="G13 spatial showcase" data-scroll-scene="descent">
+      <div class="g13-scene__stage">
+        <div class="g13-scene__background" aria-hidden="true"></div>
+        <div class="g13-scene__aura" aria-hidden="true"></div>
+
+        <div class="g13-scene__content">
+          <div class="g13-scene__ring g13-scene__ring--outer" aria-hidden="true"></div>
+          <div class="g13-scene__ring g13-scene__ring--inner" aria-hidden="true"></div>
+          <div class="g13-scene__glyphs" aria-hidden="true">
+            <span class="g13-scene__glyph g13-scene__glyph--a">13°</span>
+            <span class="g13-scene__glyph g13-scene__glyph--b">✣</span>
+            <span class="g13-scene__glyph g13-scene__glyph--c">◉</span>
+          </div>
+
+          <div class="g13-scene__tilt" id="g13SceneTilt">
+            <div class="g13-scene__monolith" id="g13SceneMonolith">
+              <div class="g13-scene__monolith-frame">
+                <img class="g13-scene__character" src="./assets/characters/captain.svg" alt="The Captain from G13" draggable="false" />
+                <div class="g13-scene__sheen" aria-hidden="true"></div>
+                <div class="g13-scene__monolith-meta" aria-hidden="true">
+                  <span>UNIT 01</span>
+                  <span>THE CAPTAIN</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <article class="g13-scene__card g13-scene__card--left">
+            <div class="g13-scene__card-inner">
+              <span>01 / COMBAT</span>
+              <h3>BRUTAL<br>INSTINCT</h3>
+              <p>Every strike changes the fight. Turn scrap, glass, and momentum into survival.</p>
+            </div>
+          </article>
+
+          <article class="g13-scene__card g13-scene__card--right">
+            <div class="g13-scene__card-inner">
+              <span>02 / ADAPTIVE AI</span>
+              <h3>THEY<br>LEARN.</h3>
+              <p>Your habits become their shield. Aim for the eyes and watch patrols armor up.</p>
+            </div>
+          </article>
+
+          <div class="g13-scene__caption">
+            <span>G13 — THE DESCENT</span>
+            <h2>NO SAINTS.<br><em>NO MERCY.</em></h2>
+            <div class="g13-scene__beats" aria-hidden="true">
+              <span class="g13-beat" data-beat="0"><i></i>APPROACH</span>
+              <span class="g13-beat" data-beat="1"><i></i>ADAPT</span>
+              <span class="g13-beat" data-beat="2"><i></i>SURVIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+>>>>>>> 7b3ebbd (.)
+
+    <section class="section world-section" id="world" data-scroll-scene="world">
       <div class="section-heading">
         <div>
           <div class="eyebrow"><span class="eyebrow-line"></span> THE RULES ARE WRITTEN IN BLOOD</div>
@@ -107,7 +167,7 @@
       </div>
     </section>
 
-    <section class="section squad-section" id="squad">
+    <section class="section squad-section" id="squad" data-scroll-scene="squad">
       <div class="section-heading squad-heading">
         <div>
           <div class="eyebrow"><span class="eyebrow-line"></span> SIX SOULS / ONE BAD IDEA</div>
@@ -189,7 +249,7 @@
       </div>
     </section>
 
-    <section class="combat-section" id="combat">
+    <section class="combat-section" id="combat" data-scroll-scene="combat">
       <div class="combat-bg" aria-hidden="true"></div>
       <div class="section combat-inner">
         <div class="section-heading combat-heading">
@@ -223,7 +283,7 @@
       </div>
     </section>
 
-    <section class="story-section" id="story">
+    <section class="story-section" id="story" data-scroll-scene="story">
       <div class="story-image" aria-hidden="true"><div class="story-arch arch-one"></div><div class="story-arch arch-two"></div><div class="story-lamp"></div><div class="story-smoke"></div></div>
       <div class="story-copy">
         <div class="eyebrow"><span class="eyebrow-line"></span> THERE IS NO WAY HOME</div>
@@ -236,7 +296,7 @@
       <div class="story-side-mark">G13 <span>—</span> THE DESCENT</div>
     </section>
 
-    <section class="signup-section" id="signup">
+    <section class="signup-section" id="signup" data-scroll-scene="signup">
       <div class="signup-ornament" aria-hidden="true">G13</div>
       <div class="signup-content">
         <div class="eyebrow"><span class="eyebrow-line"></span> THE GATES ARE NOT OPEN YET</div>
@@ -304,5 +364,9 @@
   <script src="./api.js"></script>
   <script src="./script.js"></script>
   <script src="./app.js"></script>
+<<<<<<< HEAD
+=======
+  <script src="./scroll-scene.js"></script>
+>>>>>>> 7b3ebbd (.)
 </body>
 </html>
