@@ -28,8 +28,6 @@
 .hero-art-frame{transform:translate3d(var(--hero-shift-x,0),var(--hero-shift-y,0),0);transition:transform .18s ease-out;will-change:transform}
 @media(max-width:760px){.g13-particles{opacity:.62}.hero-art-frame{transition:none}}
 @media(prefers-reduced-motion:reduce){.g13-particles{opacity:.35}.hero-art-frame{transform:none!important;transition:none!important}}
-<<<<<<< HEAD
-=======
 
 
 /* --- G13 Apple Vision Pro-style Scroll Choreography --- */
@@ -638,4 +636,3 @@ html.g13-motion-lite [data-lite-reveal].is-revealed {
     display: none;
   }
 }
->>>>>>> 7b3ebbd (.)
