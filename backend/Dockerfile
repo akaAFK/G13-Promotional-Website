@@ -5,11 +5,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app ./app
-COPY templates ./templates
+COPY backend/app ./app
+COPY backend/templates ./templates
+COPY ml ./ml
+
+RUN python -m ml.train_pilgrimage
 
 EXPOSE 8000
 

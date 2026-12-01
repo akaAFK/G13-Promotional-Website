@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>G13 — Demo Checkout</title>
+  <title>G13 — Stripe Checkout</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -13,49 +13,74 @@
   <div class="checkout-shell">
     <header class="checkout-top">
       <a class="brand" href="./index.html"><span class="brand-mark">G<span>13</span></span><span class="brand-caption">A BRUTAL PILGRIMAGE</span></a>
-      <span class="checkout-badge">◆ TEST MODE · NO REAL CHARGE</span>
+      <span class="checkout-badge" id="checkoutModeBadge">◆ STRIPE TEST FLOW</span>
     </header>
 
     <main class="checkout-grid">
       <section class="checkout-summary">
         <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DESCENT</div>
         <h1>PRE-ORDER<br/><em>G13.</em></h1>
-        <p>Demo checkout inspired by Stripe's test flow. The order is stored in PostgreSQL and the payment is settled by a local mock webhook.</p>
+        <p id="checkoutLead">Secure Checkout powered by Stripe Checkout Session &amp; PaymentIntent architecture with automatic test/demo fallback.</p>
         <dl class="checkout-lines">
           <div><dt>ORDER</dt><dd id="orderId">—</dd></div>
-          <div><dt>EDITION</dt><dd id="orderEdition">—</dd></div>
+          <div><dt>SESSION</dt><dd id="sessionId">—</dd></div>
+          <div><dt>EDITION / PACK</dt><dd id="orderEdition">—</dd></div>
+          <div><dt>MODE</dt><dd id="orderProvider">LOADING</dd></div>
           <div><dt>STATUS</dt><dd id="orderStatus">LOADING</dd></div>
           <div class="checkout-total"><dt>TOTAL</dt><dd id="orderAmount">—</dd></div>
         </dl>
-        <a class="text-link" href="./index.html#signup">BACK TO THE SITE <span>↗</span></a>
+        <a class="text-link" href="./index.html#signup">BACK TO EDITIONS <span>↗</span></a>
       </section>
 
       <section class="checkout-pay">
-        <div class="checkout-pay-head"><span>💳</span> PAYMENT DETAILS <small>STRIPE TEST CARD</small></div>
+        <div class="checkout-pay-head"><span>◆</span> PAYMENT DETAILS <small id="payHeadFlow">STRIPE CHECKOUT</small></div>
+
         <form id="payForm" autocomplete="off">
-          <label class="checkout-label" for="cardNumber">CARD NUMBER</label>
-          <input class="checkout-input" id="cardNumber" value="4242 4242 4242 4242" inputmode="numeric" maxlength="23" required />
-          <div class="checkout-row">
-            <div>
-              <label class="checkout-label" for="cardExpiry">EXPIRY</label>
-              <input class="checkout-input" id="cardExpiry" value="12 / 30" maxlength="8" required />
-            </div>
-            <div>
-              <label class="checkout-label" for="cardCvc">CVC</label>
-              <input class="checkout-input" id="cardCvc" value="123" maxlength="4" required />
-            </div>
+          <div id="stripeElementWrap" hidden>
+            <label class="checkout-label">STRIPE CARD ELEMENT</label>
+            <div class="stripe-card-mount" id="stripeCardElement"></div>
           </div>
-          <label class="checkout-label" for="cardName">NAME ON CARD</label>
-          <input class="checkout-input" id="cardName" value="TEST PILGRIM" required />
-          <button class="button button-primary checkout-pay-btn" id="payButton" type="submit">PAY <span id="payAmount">—</span></button>
-          <p class="checkout-note">Use <strong>4242 4242 4242 4242</strong> — any other number is declined.</p>
+
+          <div id="demoCardFields">
+            <label class="checkout-label" for="cardNumber">CARD NUMBER</label>
+            <input class="checkout-input" id="cardNumber" value="4242 4242 4242 4242" inputmode="numeric" maxlength="23" required />
+            <div class="checkout-row">
+              <div>
+                <label class="checkout-label" for="cardExpiry">EXPIRY</label>
+                <input class="checkout-input" id="cardExpiry" value="12 / 30" maxlength="8" required />
+              </div>
+              <div>
+                <label class="checkout-label" for="cardCvc">CVC</label>
+                <input class="checkout-input" id="cardCvc" value="123" maxlength="4" required />
+              </div>
+            </div>
+            <label class="checkout-label" for="cardName">NAME ON CARD</label>
+            <input class="checkout-input" id="cardName" value="TEST PILGRIM" required />
+          </div>
+
+          <div class="checkout-actions">
+            <button class="button button-primary checkout-pay-btn" id="payButton" type="submit">PAY <span id="payAmount">—</span></button>
+            <button class="button button-outline checkout-cancel-btn" id="cancelPayButton" type="button">CANCEL PAYMENT</button>
+          </div>
+          <p class="checkout-note">Test card <strong>4242 4242 4242 4242</strong> succeeds · Any other number triggers decline handling.</p>
           <p class="form-message" id="payMessage" role="status" aria-live="polite"></p>
         </form>
+
         <div class="checkout-success" id="checkoutSuccess" hidden>
           <div class="checkout-success-mark">✓</div>
           <h2>PAYMENT <em>CONFIRMED.</em></h2>
-          <p>The order is marked as paid and a receipt was sent to your email (or to the backend log in dev mode).</p>
-          <a class="button button-outline" href="./index.html">RETURN TO G13 <span>↗</span></a>
+          <p id="successSubtext">Your order is confirmed and a receipt was logged or dispatched to your email.</p>
+          <a class="button button-outline" href="./index.html?payment=success#signup" id="returnSuccessLink">RETURN TO G13 <span>↗</span></a>
+        </div>
+
+        <div class="checkout-cancelled" id="checkoutCancelled" hidden>
+          <div class="checkout-cancel-mark">✕</div>
+          <h2>PAYMENT <em>CANCELLED.</em></h2>
+          <p>No charge was made. You can reopen payment below or pick a different edition on the main page.</p>
+          <div class="checkout-actions">
+            <button class="button button-primary" id="retryPayButton" type="button">RETRY PAYMENT</button>
+            <a class="button button-outline" href="./index.html?payment=cancel#signup">BACK TO G13 <span>↗</span></a>
+          </div>
         </div>
       </section>
     </main>
@@ -64,53 +89,246 @@
   <script src="./api.js"></script>
   <script>
     (() => {
+      const api = window.G13Api;
       const params = new URLSearchParams(location.search);
       const orderId = params.get('order_id');
-      const edition = params.get('edition') || 'STANDARD';
-      const amount = Number(params.get('amount') || 0);
+      const sessionIdParam = params.get('session_id');
+      const returnStatus = params.get('status');
+      const modeParam = params.get('mode') || 'auto';
+      const flowParam = params.get('flow') || 'checkout_session';
+      const editionParam = params.get('edition') || 'STANDARD';
+      const amountParam = Number(params.get('amount') || 0);
+
       const message = document.getElementById('payMessage');
       const form = document.getElementById('payForm');
+      const successBox = document.getElementById('checkoutSuccess');
+      const cancelBox = document.getElementById('checkoutCancelled');
+      const modeBadge = document.getElementById('checkoutModeBadge');
+      const payButton = document.getElementById('payButton');
+      const cancelButton = document.getElementById('cancelPayButton');
+      const retryButton = document.getElementById('retryPayButton');
+      const stripeMountWrap = document.getElementById('stripeElementWrap');
+      const demoFields = document.getElementById('demoCardFields');
 
-      document.getElementById('orderId').textContent = orderId ? orderId.slice(0, 8).toUpperCase() : '—';
-      document.getElementById('orderEdition').textContent = edition;
-      document.getElementById('orderAmount').textContent = `$${(amount / 100).toFixed(2)}`;
-      document.getElementById('payAmount').textContent = `$${(amount / 100).toFixed(2)}`;
+      let activeMode = modeParam;
+      let stripeClient = null;
+      let stripeCard = null;
+      let paymentIntentSecret = null;
+      let paymentIntentId = null;
 
-      if (!orderId) {
-        message.textContent = 'NO ORDER ID IN LINK. START FROM THE PRE-ORDER FORM.';
-        message.className = 'form-message error';
-        form.querySelector('button').disabled = true;
+      function setMsg(text, cls = '') {
+        message.textContent = text;
+        message.className = `form-message${cls ? ` ${cls}` : ''}`;
+      }
+
+      function showSuccess(order) {
+        form.hidden = true;
+        cancelBox.hidden = true;
+        successBox.hidden = false;
+        document.getElementById('orderStatus').textContent = 'PAID';
+        if (order && order.id) {
+          document.getElementById('returnSuccessLink').href = `./index.html?payment=success&order_id=${encodeURIComponent(order.id)}#signup`;
+        }
+      }
+
+      function showCancelled() {
+        form.hidden = true;
+        successBox.hidden = true;
+        cancelBox.hidden = false;
+        document.getElementById('orderStatus').textContent = 'CANCELLED';
+      }
+
+      function showForm() {
+        cancelBox.hidden = true;
+        successBox.hidden = true;
+        form.hidden = false;
+        payButton.disabled = false;
+        setMsg('');
+      }
+
+      function renderOrderFields(info) {
+        document.getElementById('orderId').textContent = info.id ? info.id.slice(0, 10).toUpperCase() : '—';
+        document.getElementById('sessionId').textContent = info.session_id ? info.session_id.slice(0, 16) : '—';
+        document.getElementById('orderEdition').textContent = info.edition || editionParam;
+        document.getElementById('orderProvider').textContent = String(info.provider || activeMode).toUpperCase();
+        document.getElementById('orderStatus').textContent = String(info.status || 'PENDING').toUpperCase();
+        const amt = Number(info.amount_cents || amountParam || 0);
+        document.getElementById('orderAmount').textContent = `$${(amt / 100).toFixed(2)}`;
+        document.getElementById('payAmount').textContent = `$${(amt / 100).toFixed(2)}`;
+      }
+
+      renderOrderFields({
+        id: orderId,
+        session_id: sessionIdParam,
+        edition: editionParam,
+        provider: modeParam === 'static-demo' ? 'static-demo' : 'demo',
+        status: returnStatus === 'cancel' ? 'cancelled' : 'pending',
+        amount_cents: amountParam,
+      });
+
+      document.getElementById('payHeadFlow').textContent =
+        flowParam === 'payment_intent' ? 'PAYMENT INTENT' : 'CHECKOUT SESSION';
+
+      if (!orderId && !sessionIdParam) {
+        setMsg('NO ORDER ID IN LINK. START FROM THE EDITION SELECTOR.', 'error');
+        payButton.disabled = true;
+        cancelButton.disabled = true;
         return;
       }
 
-      api.getOrder(orderId)
-        .then((order) => {
-          document.getElementById('orderStatus').textContent = order.status.toUpperCase();
-          if (order.status === 'paid') showSuccess();
-        })
-        .catch((error) => { message.textContent = error.message; message.className = 'form-message error'; });
+      async function mountRealStripeIfConfigured(order) {
+        try {
+          const cfg = await api.getPaymentConfig();
+          if (cfg.mode === 'stripe' && cfg.publishable_key && flowParam === 'payment_intent') {
+            await new Promise((resolve, reject) => {
+              if (window.Stripe) return resolve();
+              const script = document.createElement('script');
+              script.src = 'https://js.stripe.com/v3/';
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+            const intent = await api.createPaymentIntent(order.email, order.edition);
+            paymentIntentSecret = intent.client_secret;
+            paymentIntentId = intent.payment_intent_id;
+            stripeClient = window.Stripe(cfg.publishable_key);
+            const elements = stripeClient.elements({ appearance: { theme: 'night' } });
+            stripeCard = elements.create('card', {
+              style: { base: { color: '#e8e0d0', fontFamily: 'Inter, sans-serif', fontSize: '13px' } },
+            });
+            demoFields.hidden = true;
+            stripeMountWrap.hidden = false;
+            stripeCard.mount('#stripeCardElement');
+            modeBadge.textContent = '◆ STRIPE.JS LIVE/TEST ELEMENT';
+          }
+        } catch (_ignored) {
+          // Keep demo fields if Stripe.js or live key is absent
+        }
+      }
 
-      function showSuccess() {
-        form.hidden = true;
-        document.getElementById('checkoutSuccess').hidden = false;
-        document.getElementById('orderStatus').textContent = 'PAID';
+      async function init() {
+        if (modeParam === 'static-demo') {
+          activeMode = 'static-demo';
+          modeBadge.textContent = '◆ STATIC DEMO SANDBOX (GITHUB PAGES)';
+          const raw = orderId ? sessionStorage.getItem(`g13_static_order_${orderId}`) : null;
+          const stored = raw ? JSON.parse(raw) : {
+            id: orderId,
+            session_id: sessionIdParam,
+            edition: editionParam,
+            amount_cents: amountParam,
+            status: returnStatus === 'cancel' ? 'cancelled' : 'pending',
+            provider: 'static-demo',
+          };
+          renderOrderFields(stored);
+          if (returnStatus === 'cancel' || stored.status === 'cancelled') showCancelled();
+          else if (stored.status === 'paid') showSuccess(stored);
+          return;
+        }
+
+        if (returnStatus === 'cancel') {
+          if (orderId) {
+            await api.cancelOrder(orderId).catch(() => null);
+          }
+          showCancelled();
+          return;
+        }
+
+        try {
+          const order = sessionIdParam && returnStatus === 'success'
+            ? await api.getPaymentSession(sessionIdParam)
+            : await api.getOrder(orderId);
+          renderOrderFields({
+            ...order,
+            session_id: order.stripe_session_id || sessionIdParam,
+            provider: order.payment_provider,
+          });
+          if (order.status === 'paid') {
+            showSuccess(order);
+          } else if (order.status === 'cancelled') {
+            showCancelled();
+          } else {
+            await mountRealStripeIfConfigured(order);
+          }
+        } catch (error) {
+          if (error.isUnavailable) {
+            activeMode = 'static-demo';
+            modeBadge.textContent = '◆ STATIC DEMO SANDBOX';
+            setMsg('BACKEND OFFLINE — RUNNING LOCAL DEMO CHECKOUT.', '');
+          } else {
+            setMsg(error.message, 'error');
+          }
+        }
       }
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const button = document.getElementById('payButton');
-        button.disabled = true;
-        message.textContent = 'CONTACTING PAYMENT GATEWAY...';
-        message.className = 'form-message';
+        payButton.disabled = true;
+        setMsg('PROCESSING STRIPE PAYMENT...');
+
+        if (activeMode === 'static-demo') {
+          const digits = document.getElementById('cardNumber').value.replace(/\D/g, '');
+          if (digits !== '4242424242424242') {
+            document.getElementById('orderStatus').textContent = 'FAILED';
+            setMsg('CARD DECLINED — USE TEST CARD 4242 4242 4242 4242.', 'error');
+            payButton.disabled = false;
+            return;
+          }
+          const updated = {
+            id: orderId,
+            session_id: sessionIdParam,
+            edition: editionParam,
+            amount_cents: amountParam,
+            status: 'paid',
+            provider: 'static-demo',
+          };
+          sessionStorage.setItem(`g13_static_order_${orderId}`, JSON.stringify(updated));
+          showSuccess(updated);
+          return;
+        }
+
         try {
-          const result = await api.confirmPayment(orderId, document.getElementById('cardNumber').value);
-          if (result.status === 'paid') showSuccess();
+          if (stripeClient && stripeCard && paymentIntentSecret) {
+            const res = await stripeClient.confirmCardPayment(paymentIntentSecret, {
+              payment_method: { card: stripeCard },
+            });
+            if (res.error) {
+              throw new Error(res.error.message || 'Stripe payment declined');
+            }
+          }
+          const result = await api.confirmPayment(
+            orderId,
+            document.getElementById('cardNumber').value,
+            paymentIntentId
+          );
+          if (result.status === 'paid') showSuccess(result);
         } catch (error) {
-          message.textContent = error.message;
-          message.className = 'form-message error';
-          button.disabled = false;
+          document.getElementById('orderStatus').textContent = 'FAILED';
+          setMsg(error.message, 'error');
+          payButton.disabled = false;
         }
       });
+
+      cancelButton.addEventListener('click', async () => {
+        if (activeMode === 'static-demo') {
+          const raw = orderId ? sessionStorage.getItem(`g13_static_order_${orderId}`) : null;
+          if (raw) {
+            const stored = JSON.parse(raw);
+            stored.status = 'cancelled';
+            sessionStorage.setItem(`g13_static_order_${orderId}`, JSON.stringify(stored));
+          }
+          showCancelled();
+          return;
+        }
+        await api.cancelOrder(orderId).catch(() => null);
+        showCancelled();
+      });
+
+      retryButton.addEventListener('click', () => {
+        showForm();
+        document.getElementById('orderStatus').textContent = 'PENDING';
+      });
+
+      init();
     })();
   </script>
 </body>

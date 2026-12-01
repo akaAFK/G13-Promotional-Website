@@ -119,6 +119,13 @@
     copyItems: Array.from(storySec.querySelectorAll('.story-copy > *')),
   } : null;
 
+  const pilgrimageSec = document.querySelector('[data-scroll-scene="pilgrimage"]');
+  const pilgrimageEls = pilgrimageSec ? {
+    title: pilgrimageSec.querySelector('.pilgrimage-heading > div'),
+    intro: pilgrimageSec.querySelector('.pilgrimage-heading .section-intro'),
+    shell: pilgrimageSec.querySelector('.pilgrimage-shell'),
+  } : null;
+
   const signupSec = document.querySelector('[data-scroll-scene="signup"]');
   const signupEls = signupSec ? {
     ornament: signupSec.querySelector('.signup-ornament'),
@@ -134,7 +141,7 @@
   };
 
   const sceneNodes = [
-    heroSec, introSec, descentSec, worldSec, squadSec, combatSec, storySec, signupSec,
+    heroSec, introSec, descentSec, worldSec, squadSec, combatSec, storySec, pilgrimageSec, signupSec,
   ].filter(Boolean);
 
   // Track smoothed scroll progress per scene key
@@ -154,6 +161,7 @@
     combatTravel: { cur: 0, target: 0 },
     storySticky: { cur: 0, target: 0 },
     storyEnter: { cur: 0, target: 0 },
+    pilgrimageEnter: { cur: 0, target: 0 },
     signupEnter: { cur: 0, target: 0 },
     signupTravel: { cur: 0, target: 0 },
     pointer: { x: 0, y: 0, tx: 0, ty: 0 },
@@ -210,6 +218,7 @@
         if (!Array.isArray(v)) resetElementStyle(v);
       });
     }
+    if (pilgrimageEls) Object.values(pilgrimageEls).forEach(resetElementStyle);
     if (signupEls) Object.values(signupEls).forEach(resetElementStyle);
   }
 
@@ -561,20 +570,39 @@
     });
   }
 
+  function updatePilgrimage(enter) {
+    if (!pilgrimageEls) return;
+    const hIn = easeOutCubic(range(enter, 0, 0.42));
+    if (pilgrimageEls.title) {
+      pilgrimageEls.title.style.opacity = clamp(0.45 + hIn * 0.55, 0, 1).toFixed(3);
+      pilgrimageEls.title.style.transform = `translate3d(0, ${((1 - hIn) * 26).toFixed(1)}px, 0)`;
+    }
+    if (pilgrimageEls.intro) {
+      const iIn = easeOutCubic(range(enter, 0.04, 0.48));
+      pilgrimageEls.intro.style.opacity = clamp(0.45 + iIn * 0.55, 0, 1).toFixed(3);
+      pilgrimageEls.intro.style.transform = `translate3d(0, ${((1 - iIn) * 30).toFixed(1)}px, 0)`;
+    }
+    if (pilgrimageEls.shell) {
+      const sIn = easeOutCubic(range(enter, 0.06, 0.5));
+      pilgrimageEls.shell.style.opacity = clamp(0.55 + sIn * 0.45, 0, 1).toFixed(3);
+      pilgrimageEls.shell.style.transform = `translate3d(0, ${((1 - sIn) * 24).toFixed(1)}px, 0)`;
+    }
+  }
+
   function updateSignup(enter, travel) {
     if (!signupEls) return;
     if (signupEls.ornament) {
       signupEls.ornament.style.transform = `translate3d(0, ${((0.5 - travel) * 80).toFixed(1)}px, 0) scale(${(0.94 + travel * 0.1).toFixed(4)})`;
     }
     if (signupEls.content) {
-      const cIn = easeOutCubic(range(enter, 0.05, 0.72));
-      signupEls.content.style.opacity = clamp(0.2 + cIn * 0.8, 0, 1).toFixed(3);
-      signupEls.content.style.transform = `translate3d(0, ${((1 - cIn) * 34).toFixed(1)}px, 0)`;
+      const cIn = easeOutCubic(range(enter, 0, 0.45));
+      signupEls.content.style.opacity = clamp(0.6 + cIn * 0.4, 0, 1).toFixed(3);
+      signupEls.content.style.transform = `translate3d(0, ${((1 - cIn) * 24).toFixed(1)}px, 0)`;
     }
     if (signupEls.meta) {
-      const mIn = easeOutCubic(range(enter, 0.3, 0.9));
-      signupEls.meta.style.opacity = clamp(0.2 + mIn * 0.8, 0, 1).toFixed(3);
-      signupEls.meta.style.transform = `translate3d(0, ${((1 - mIn) * 22).toFixed(1)}px, 0)`;
+      const mIn = easeOutCubic(range(enter, 0.15, 0.65));
+      signupEls.meta.style.opacity = clamp(0.55 + mIn * 0.45, 0, 1).toFixed(3);
+      signupEls.meta.style.transform = `translate3d(0, ${((1 - mIn) * 18).toFixed(1)}px, 0)`;
     }
   }
 
@@ -626,6 +654,11 @@
       const storySpan = Math.max(storyM.height - vh, 1);
       state.storySticky.target = clamp((sy - storyM.top) / storySpan, 0, 1);
       state.storyEnter.target = clamp((sy + vh * 0.9 - storyM.top) / Math.min(vh * 0.9, storyM.height * 0.75), 0, 1);
+    }
+
+    const pilgM = metrics.scenes.get('pilgrimage');
+    if (pilgM) {
+      state.pilgrimageEnter.target = clamp((sy + vh * 0.92 - pilgM.top) / Math.min(vh * 0.85, pilgM.height * 0.65), 0, 1);
     }
 
     const signupM = metrics.scenes.get('signup');
@@ -757,6 +790,13 @@
       moving = true;
     }
 
+    if (stepValue(state.pilgrimageEnter, alpha, snap) || snap) {
+      updatePilgrimage(state.pilgrimageEnter.cur);
+    }
+    if (Math.abs(state.pilgrimageEnter.target - state.pilgrimageEnter.cur) >= 0.0004) {
+      moving = true;
+    }
+
     const sg1 = stepValue(state.signupEnter, alpha, snap);
     const sg2 = stepValue(state.signupTravel, alpha, snap);
     if (sg1 || sg2 || snap) updateSignup(state.signupEnter.cur, state.signupTravel.cur);
@@ -788,22 +828,22 @@
     ...(squadEls ? [squadEls.viewport, squadEls.recommender] : []),
     ...(combatEls ? [combatEls.panel] : []),
     ...(storyEls ? storyEls.copyItems : []),
-    ...(signupEls ? [signupEls.content] : []),
   ].filter(Boolean);
 
   function enableLiteReveals() {
+    disableLiteReveals();
     if (!('IntersectionObserver' in window)) {
       liteTargets.forEach((el) => el.classList.add('is-revealed'));
       return;
     }
-    liteObserver = new IntersectionObserver((entries) => {
+    liteObserver = new IntersectionObserver((entries, obs) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-revealed');
-          liteObserver.unobserve(entry.target);
+          obs.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
 
     for (const el of liteTargets) {
       el.setAttribute('data-lite-reveal', '');
@@ -897,8 +937,13 @@
     document.fonts.ready.then(requestMeasure);
   }
 
-  reducedQuery.addEventListener('change', () => applyTier(resolveTier()));
-  mobileQuery.addEventListener('change', () => applyTier(resolveTier()));
+  function syncTier() {
+    const nextTier = resolveTier();
+    if (nextTier !== state.tier) applyTier(nextTier);
+  }
+
+  reducedQuery.addEventListener('change', syncTier);
+  mobileQuery.addEventListener('change', syncTier);
 
   // Pointer tilt for sticky 3D monolith (desktop fine pointer only)
   if (descentEls && descentEls.stage && descentEls.tilt) {
