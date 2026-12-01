@@ -5,8 +5,8 @@
 [![Telegram Team Lead](https://img.shields.io/badge/Telegram-@akaAFK-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/akaAFK)
 [![Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/akaAFK/G13-Promotional-Website)
 
-> **G13** — мрачный экшен от первого лица в сеттинге тёмного фэнтези и стимпанка (*No Saints. No Mercy. No Way Back.*).
-> В репозитории находится интерактивный промо-сайт игры со скролл-сценами и обзором отряда, ML-симулятором вылазки **«The Pilgrimage»**, AI-консультантом по лору и оплатой предзаказа через Stripe.
+> **G13** — мрачный экшен от первого лица в сеттинге тёмного фэнтези и стимпанка (*No Saints. No Mercy. No Way Back.*).<br>
+> В репозитории находится интерактивный промо-сайт игры со скролл-сценами и обзором отряда,<br>ML-симулятором вылазки **«The Pilgrimage»**, AI-консультантом по лору и оплатой предзаказа через Stripe.
 
 ---
 
