@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models
@@ -12,7 +13,7 @@ router = APIRouter(prefix="/api", tags=["signup"])
 @router.post("/subscribe", response_model=SubscribeOut)
 async def subscribe(payload: SubscribeIn, db: Session = Depends(get_db)) -> SubscribeOut:
     email = str(payload.email).strip().lower()
-    existing = db.query(models.Subscriber).filter(models.Subscriber.email == email).first()
+    existing = db.scalar(select(models.Subscriber).where(models.Subscriber.email == email))
     if existing is None:
         db.add(models.Subscriber(email=email, source=payload.source))
         db.commit()

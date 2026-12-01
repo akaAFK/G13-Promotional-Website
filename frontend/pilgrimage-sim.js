@@ -1,52 +1,10 @@
 /* G13 "The Pilgrimage" ML Survival Simulator + Static GitHub Pages Client Fallback. */
 (() => {
   const root = document.getElementById('pilgrimageSim');
-  if (!root) return;
+  const catalog = window.G13Catalog;
+  if (!root || !catalog) return;
 
-  const CHARACTERS = {
-    captain: {
-      id: 'captain',
-      name: 'THE CAPTAIN',
-      role: 'Brawler / Lead',
-      specialty: 'Dirty hand-to-hand, dodges, improvised weapons, spark of magic',
-      melee: 9, engineering: 3, stealth: 5, magic: 3, logistics: 6, noise: 6,
-    },
-    tim: {
-      id: 'tim',
-      name: 'TIM',
-      role: 'Engineer / Tactician',
-      specialty: 'Carpentry, steam traps, scrap artifacts, molotovs & grenades',
-      melee: 4, engineering: 10, stealth: 6, magic: 5, logistics: 6, noise: 5,
-    },
-    pistachio: {
-      id: 'pistachio',
-      name: 'PISTACHIO (ФИСТАШКА)',
-      role: 'Fallen Noble / Mage',
-      specialty: 'Ranged magic, crystal processors, corpse & tech dissection',
-      melee: 3, engineering: 7, stealth: 5, magic: 10, logistics: 4, noise: 4,
-    },
-    kevin: {
-      id: 'kevin',
-      name: 'KEVIN',
-      role: 'Scout / Saboteur',
-      specialty: 'Knife, bow, stealth, sabotage, demolition & recon',
-      melee: 6, engineering: 5, stealth: 10, magic: 2, logistics: 5, noise: 1,
-    },
-    pete: {
-      id: 'pete',
-      name: 'PETE (ПИТ)',
-      role: 'Heavy / Quartermaster',
-      specialty: 'Two-handed greatsword, trade, supplies & loud anchor',
-      melee: 9, engineering: 3, stealth: 2, magic: 1, logistics: 10, noise: 8,
-    },
-    dusya: {
-      id: 'dusya',
-      name: 'GRANDMA DUSYA',
-      role: 'Pyromancer / Steam Vet',
-      specialty: 'Fearless arson, fire magic & unstable steam instincts',
-      melee: 4, engineering: 6, stealth: 2, magic: 10, logistics: 5, noise: 9,
-    },
-  };
+  const CHARACTERS = catalog.rosterById;
 
   const ROUTES = {
     cavern_exit: { label: 'Sanctuary Breach', baseSurvival: 68, baseInjury: 28 },

@@ -10,7 +10,7 @@ from typing import Any
 
 import joblib
 import numpy as np
-from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.metrics import accuracy_score, mean_absolute_error
 from sklearn.model_selection import train_test_split
@@ -102,21 +102,19 @@ def train_and_save(
     )
     survival_reg.fit(X_train_mat, y_surv[train_idx])
 
-    injury_reg = RandomForestRegressor(
-        n_estimators=90,
-        max_depth=10,
-        min_samples_leaf=3,
+    injury_reg = GradientBoostingRegressor(
+        n_estimators=140,
+        learning_rate=0.06,
+        max_depth=3,
         random_state=13,
-        n_jobs=-1,
     )
     injury_reg.fit(X_train_mat, y_inj[train_idx])
 
-    loss_reg = RandomForestRegressor(
-        n_estimators=90,
-        max_depth=10,
-        min_samples_leaf=3,
+    loss_reg = GradientBoostingRegressor(
+        n_estimators=140,
+        learning_rate=0.06,
+        max_depth=3,
         random_state=13,
-        n_jobs=-1,
     )
     loss_reg.fit(X_train_mat, y_loss[train_idx])
 

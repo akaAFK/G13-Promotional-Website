@@ -1,13 +1,14 @@
 /* G13 MVP wiring: signup, Stripe checkout flow, ML squad recommender (with static fallback), streaming lore chat. */
 (() => {
   const api = window.G13Api;
+  const catalog = window.G13Catalog || { EDITION_PRICES: {}, ROSTER: [], formatPrice: (c) => `$${(c / 100).toFixed(2)}` };
   if (!api) return;
 
-  const setMessage = (el, text, state) => {
+  const setMessage = catalog.setMessage || ((el, text, state) => {
     if (!el) return;
     el.textContent = text;
     el.className = `form-message${state ? ` ${state}` : ''}`;
-  };
+  });
 
   // --- Playtest signup -> PostgreSQL + welcome email (graceful static fallback) ---
   const signupForm = document.getElementById('signupForm');
@@ -52,15 +53,7 @@
   const stripeModeBadge = document.getElementById('stripeModeBadge');
   const returnBanner = document.getElementById('paymentReturnBanner');
 
-  const EDITION_PRICES = {
-    STANDARD: 1999,
-    SUPPORTER: 3499,
-    DELUXE: 3999,
-    MERCH: 4999,
-    COLLECTOR: 7999,
-    PATRON: 1499,
-  };
-
+  const EDITION_PRICES = catalog.EDITION_PRICES;
   let activeEdition = (preorderEdition && preorderEdition.value) || 'STANDARD';
 
   function updateEditionUI(code, priceCents) {
@@ -68,7 +61,7 @@
     if (preorderEdition) preorderEdition.value = code;
     const cents = Number(priceCents || EDITION_PRICES[code] || 1999);
     if (preorderSubmitBtn) {
-      preorderSubmitBtn.innerHTML = `PAY WITH STRIPE — $${(cents / 100).toFixed(2)} <span>↗</span>`;
+      preorderSubmitBtn.innerHTML = `PAY WITH STRIPE — ${catalog.formatPrice(cents)} <span>↗</span>`;
     }
     catalogCards.forEach((card) => {
       const selected = card.dataset.edition === code;
@@ -108,6 +101,18 @@
   if (stripeModeBadge && api.getPaymentConfig) {
     api.getPaymentConfig()
       .then((cfg) => {
+        if (cfg.catalog && catalog.syncCatalogPrices) {
+          catalog.syncCatalogPrices(cfg.catalog);
+          catalogCards.forEach((card) => {
+            const code = card.dataset.edition;
+            const cents = EDITION_PRICES[code];
+            if (!cents) return;
+            card.dataset.price = String(cents);
+            const priceLabel = card.querySelector('.edition-card__top strong');
+            if (priceLabel) priceLabel.textContent = catalog.formatPrice(cents);
+          });
+          updateEditionUI(activeEdition, EDITION_PRICES[activeEdition]);
+        }
         if (cfg.mode === 'stripe') {
           stripeModeBadge.textContent = 'STRIPE API ACTIVE';
           stripeModeBadge.classList.add('is-live');
@@ -149,7 +154,6 @@
         window.location.href = session.checkout_url;
       } catch (error) {
         if (error.isUnavailable) {
-          // Static GitHub Pages fallback: launch interactive Stripe demo checkout locally
           const orderId = `ghp_${Math.random().toString(36).slice(2, 10)}`;
           const sessionId = `cs_static_${Math.random().toString(36).slice(2, 12)}`;
           sessionStorage.setItem(`g13_static_order_${orderId}`, JSON.stringify({
@@ -179,49 +183,10 @@
     });
   }
 
-  // --- ML recommender quiz (API primary + client fallback for GitHub Pages) ---
-  const LOCAL_ROSTER = [
-    {
-      name: 'THE CAPTAIN',
-      role: 'PLAYER CHARACTER / BRAWLER',
-      bio: 'Violent, magnetic, and never short of a bad idea. Fights like the rules were written for someone else.',
-      keywords: ['brawler', 'fists', 'brutal', 'close', 'combat', 'aggressive', 'leader', 'improvisation'],
-    },
-    {
-      name: 'TIM',
-      role: 'ENGINEER / TACTICIAN',
-      bio: 'Pragmatic carpenter turning scrap into shelter or fire. Carries more explosives than patience.',
-      keywords: ['engineer', 'traps', 'demolition', 'explosives', 'tactics', 'scrap', 'calculating'],
-    },
-    {
-      name: 'PISTACHIO',
-      role: 'FORMER NOBLE / MAGE',
-      bio: 'Fallen noble with a scholar’s curiosity. Dissects corpses, calibrates crystals, asks no permission.',
-      keywords: ['mage', 'magic', 'crystals', 'ranged', 'study', 'quiet', 'scholar', 'experiments', 'calm'],
-    },
-    {
-      name: 'KEVIN',
-      role: 'SCOUT / ASSASSIN',
-      bio: 'Quiet feet, steady hands, and a talent for making problems disappear unseen.',
-      keywords: ['stealth', 'archery', 'sabotage', 'quiet', 'assassin', 'calm'],
-    },
-    {
-      name: 'PETE',
-      role: 'HEAVY WARRIOR / QUARTERMASTER',
-      bio: 'A walking barricade with a giant sword and a bigger mouth. Keeps supplies moving.',
-      keywords: ['heavy', 'warrior', 'sword', 'defense', 'tank', 'steel', 'loud'],
-    },
-    {
-      name: 'GRANDMA DUSYA',
-      role: 'PYROMANCER / GRANDMOTHER',
-      bio: 'Sweet as tea until something moves. Then the room is on fire and she offers you a biscuit.',
-      keywords: ['fire', 'pyromancer', 'burn', 'arson', 'chaos', 'unstable', 'grandmother', 'unpredictable'],
-    },
-  ];
-
+  // --- ML recommender quiz (API primary + shared catalog fallback) ---
   function localRecommend(query, topK = 2) {
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const scored = LOCAL_ROSTER.map((char) => {
+    const scored = catalog.ROSTER.map((char) => {
       const hits = tokens.filter((t) => char.keywords.includes(t)).length;
       const ratio = tokens.length ? Math.min(0.96, 0.28 + (hits / Math.max(4, tokens.length * 0.45)) * 0.65) : 0.5;
       return { character: char, match: Number(ratio.toFixed(3)) };
@@ -316,14 +281,23 @@
       return bubble;
     }
 
+    const LORE_MATCHERS = [
+      [['tim', 'тим'], 'tim'],
+      [['pistach', 'фисташ'], 'pistachio'],
+      [['kevin', 'кевин'], 'kevin'],
+      [['pete', 'пит'], 'pete'],
+      [['dusya', 'дус'], 'dusya'],
+      [['captain', 'капитан'], 'captain'],
+    ];
+
     function offlineLoreReply(q) {
       const text = q.toLowerCase();
-      if (text.includes('tim') || text.includes('тим')) return 'Tim is the carpenter-engineer: builds steam traps, scrap artifacts, molotovs and grenades.';
-      if (text.includes('pistach') || text.includes('фисташ')) return 'Pistachio is a fallen noble and ranged mage who calibrates crystal processors and studies corpses.';
-      if (text.includes('kevin') || text.includes('кевин')) return 'Kevin is the stealth scout and saboteur: quiet footsteps, bow, knife, and demolition.';
-      if (text.includes('pete') || text.includes('пит')) return 'Pete carries a two-handed greatsword, manages supplies and trade, and keeps morale loud.';
-      if (text.includes('dusya') || text.includes('дус')) return 'Grandma Dusya is a fearless pyromancer with old steam-boiler instincts. Watch the curtains.';
-      if (text.includes('captain') || text.includes('капитан')) return 'The Captain leads the orphans out of the cavern with dirty brawling, improvised weapons, and a spark of magic.';
+      for (const [tokens, id] of LORE_MATCHERS) {
+        if (tokens.some((tok) => text.includes(tok))) {
+          const char = catalog.rosterById && catalog.rosterById[id];
+          if (char) return `${char.name}: ${char.specialty}. ${char.bio}`;
+        }
+      }
       return '[OFFLINE LORE] Six orphans raised beneath the surface embark on The Pilgrimage. No saints, no mercy — use the simulator above or ask about any crew member.';
     }
 

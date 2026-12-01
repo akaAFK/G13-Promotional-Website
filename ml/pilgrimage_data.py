@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import random
 from pathlib import Path
 from typing import Any
@@ -10,80 +11,37 @@ from typing import Any
 DATA_DIR = Path(__file__).resolve().parent / "data"
 DATASET_PATH = DATA_DIR / "pilgrimage_dataset.csv"
 
-SQUAD_PROFILES: dict[str, dict[str, Any]] = {
-    "captain": {
-        "id": "captain",
-        "name": "The Captain",
-        "role": "Brawler / Lead",
-        "specialty": "Dirty hand-to-hand, dodges, improvised weapons, spark of raw magic",
-        "melee": 9,
-        "engineering": 3,
-        "stealth": 5,
-        "magic": 3,
-        "logistics": 6,
-        "noise": 6,
-    },
-    "tim": {
-        "id": "tim",
-        "name": "Tim",
-        "role": "Engineer / Tactician",
-        "specialty": "Field carpentry, steam mechanisms, scrap artifacts, molotovs & grenades",
-        "melee": 4,
-        "engineering": 10,
-        "stealth": 6,
-        "magic": 5,
-        "logistics": 6,
-        "noise": 5,
-    },
-    "pistachio": {
-        "id": "pistachio",
-        "name": "Pistachio",
-        "role": "Fallen Noble / Mage",
-        "specialty": "Ranged spells, crystal processor calibration, corpse & tech dissection",
-        "melee": 3,
-        "engineering": 7,
-        "stealth": 5,
-        "magic": 10,
-        "logistics": 4,
-        "noise": 4,
-    },
-    "kevin": {
-        "id": "kevin",
-        "name": "Kevin",
-        "role": "Scout / Saboteur",
-        "specialty": "Silent knife & bow strikes, sabotage, demolition charges, recon",
-        "melee": 6,
-        "engineering": 5,
-        "stealth": 10,
-        "magic": 2,
-        "logistics": 5,
-        "noise": 1,
-    },
-    "pete": {
-        "id": "pete",
-        "name": "Pete",
-        "role": "Heavy / Quartermaster",
-        "specialty": "Two-handed greatsword, trade & supplies, loud morale & tactical anchor",
-        "melee": 9,
-        "engineering": 3,
-        "stealth": 2,
-        "magic": 1,
-        "logistics": 10,
-        "noise": 8,
-    },
-    "dusya": {
-        "id": "dusya",
-        "name": "Grandma Dusya",
-        "role": "Pyromancer / Steam Vet",
-        "specialty": "Fearless arson, volatile fire magic, old-school steam boiler instincts",
-        "melee": 4,
-        "engineering": 6,
-        "stealth": 2,
-        "magic": 10,
-        "logistics": 5,
-        "noise": 9,
-    },
-}
+
+def _load_squad_profiles() -> dict[str, dict[str, Any]]:
+    """Load canonical G13 crew stats from backend/app/data/characters.json (single source of truth)."""
+    root = Path(__file__).resolve().parents[1]
+    candidates = (
+        root / "backend" / "app" / "data" / "characters.json",  # local repo layout
+        root / "app" / "data" / "characters.json",              # Docker /app layout
+    )
+    for path in candidates:
+        if path.is_file():
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            profiles: dict[str, dict[str, Any]] = {}
+            for item in raw:
+                stats = item["stats"]
+                profiles[item["id"]] = {
+                    "id": item["id"],
+                    "name": item["name"].title() if item["id"] != "dusya" else "Grandma Dusya",
+                    "role": item.get("sim_role", item["role"]),
+                    "specialty": item.get("specialty", item["bio"]),
+                    "melee": int(stats["melee"]),
+                    "engineering": int(stats["engineering"]),
+                    "stealth": int(stats["stealth"]),
+                    "magic": int(stats["magic"]),
+                    "logistics": int(stats["logistics"]),
+                    "noise": int(stats["noise"]),
+                }
+            return profiles
+    raise FileNotFoundError("Could not locate characters.json for Pilgrimage ML squad profiles.")
+
+
+SQUAD_PROFILES: dict[str, dict[str, Any]] = _load_squad_profiles()
 
 CHARACTER_ORDER = list(SQUAD_PROFILES.keys())
 

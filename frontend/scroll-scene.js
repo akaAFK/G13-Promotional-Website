@@ -37,6 +37,9 @@
 
   // DOM queries (all optional-guarded for safety)
   const railBar = document.getElementById('g13ScrollRail');
+  const headerEl = document.getElementById('top');
+  const loreEl = document.getElementById('loreWidget');
+  const footerEl = document.querySelector('.site-footer');
 
   const heroSec = document.querySelector('[data-scroll-scene="hero"]');
   const heroEls = heroSec ? {
@@ -137,6 +140,7 @@
   const metrics = {
     vh: window.innerHeight || 800,
     maxScroll: 1,
+    footerTop: Infinity,
     scenes: new Map(),
   };
 
@@ -169,6 +173,11 @@
     rafId: 0,
     lastTime: 0,
     needsSnap: true,
+    lastScrollY: window.scrollY || window.pageYOffset || 0,
+    scrollDirAccum: 0,
+    headerScrolled: false,
+    headerHidden: false,
+    lastLoreLift: -1,
   };
 
   // --- Clear inline styles cleanly when switching down to lite/reduced ---
@@ -181,45 +190,24 @@
     el.style.removeProperty('--pointer-y');
   }
 
+  function resetGroup(group) {
+    if (!group) return;
+    for (const val of Object.values(group)) {
+      if (Array.isArray(val)) {
+        val.forEach((el) => {
+          el.classList.remove('is-active', 'is-passed', 'is-settled');
+          resetElementStyle(el);
+        });
+      } else {
+        resetElementStyle(val);
+      }
+    }
+  }
+
   function resetAllFullStyles() {
     if (railBar) railBar.style.transform = '';
-    if (heroEls) Object.values(heroEls).forEach(resetElementStyle);
-    if (introEls) {
-      introEls.stats.forEach(resetElementStyle);
-      resetElementStyle(introEls.statement);
-    }
-    if (descentEls) {
-      Object.values(descentEls).forEach((v) => {
-        if (Array.isArray(v)) v.forEach((el) => el.classList.remove('is-active', 'is-passed'));
-        else resetElementStyle(v);
-      });
-    }
-    if (worldEls) {
-      worldEls.cards.forEach((c) => {
-        c.classList.remove('is-settled');
-        resetElementStyle(c);
-      });
-      Object.values(worldEls).forEach((v) => {
-        if (!Array.isArray(v)) resetElementStyle(v);
-      });
-    }
-    if (squadEls) {
-      squadEls.portraits.forEach(resetElementStyle);
-      resetElementStyle(squadEls.title);
-      resetElementStyle(squadEls.intro);
-      resetElementStyle(squadEls.toolbar);
-      resetElementStyle(squadEls.viewport);
-      resetElementStyle(squadEls.recommender);
-    }
-    if (combatEls) Object.values(combatEls).forEach(resetElementStyle);
-    if (storyEls) {
-      storyEls.copyItems.forEach(resetElementStyle);
-      Object.values(storyEls).forEach((v) => {
-        if (!Array.isArray(v)) resetElementStyle(v);
-      });
-    }
-    if (pilgrimageEls) Object.values(pilgrimageEls).forEach(resetElementStyle);
-    if (signupEls) Object.values(signupEls).forEach(resetElementStyle);
+    [heroEls, introEls, descentEls, worldEls, squadEls, combatEls, storyEls, pilgrimageEls, signupEls].forEach(resetGroup);
+    if (headerEl) headerEl.classList.remove('is-hidden');
   }
 
   // --- Batched layout measurement ---
@@ -228,6 +216,7 @@
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     metrics.vh = Math.max(1, vh);
     metrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - metrics.vh);
+    metrics.footerTop = footerEl ? footerEl.getBoundingClientRect().top + sy : Infinity;
 
     for (const el of sceneNodes) {
       const rect = el.getBoundingClientRect();
@@ -242,6 +231,71 @@
   function updateRail(p) {
     if (railBar) {
       railBar.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+  }
+
+  function updateHeader(sy, snap) {
+    if (!headerEl) return;
+    const scrolled = sy > 48;
+    if (scrolled !== state.headerScrolled) {
+      state.headerScrolled = scrolled;
+      headerEl.classList.toggle('is-scrolled', scrolled);
+    }
+
+    if (state.tier === 'reduced') {
+      if (state.headerHidden) {
+        state.headerHidden = false;
+        headerEl.classList.remove('is-hidden');
+      }
+      return;
+    }
+
+    if (snap) {
+      state.lastScrollY = sy;
+      state.scrollDirAccum = 0;
+      if (state.headerHidden && sy <= 110) {
+        state.headerHidden = false;
+        headerEl.classList.remove('is-hidden');
+      }
+      return;
+    }
+
+    const delta = sy - state.lastScrollY;
+    state.lastScrollY = sy;
+    if ((delta > 0 && state.scrollDirAccum < 0) || (delta < 0 && state.scrollDirAccum > 0)) {
+      state.scrollDirAccum = 0;
+    }
+    state.scrollDirAccum += delta;
+
+    const menuOpen = rootEl.classList.contains('g13-menu-open');
+    const modalOpen = document.body.classList.contains('modal-open');
+    const hasFocus = headerEl.contains(document.activeElement);
+
+    let nextHidden = state.headerHidden;
+    if (sy <= 110 || menuOpen || modalOpen || hasFocus) {
+      nextHidden = false;
+    } else if (state.scrollDirAccum > 18) {
+      nextHidden = true;
+    } else if (state.scrollDirAccum < -14) {
+      nextHidden = false;
+    }
+
+    if (nextHidden !== state.headerHidden) {
+      state.headerHidden = nextHidden;
+      headerEl.classList.toggle('is-hidden', nextHidden);
+    }
+  }
+
+  function updateLoreDock(sy) {
+    if (!loreEl) return;
+    const isOpen = loreEl.classList.contains('open');
+    const overlap = !isOpen && Number.isFinite(metrics.footerTop)
+      ? Math.max(0, sy + metrics.vh - metrics.footerTop)
+      : 0;
+    const lift = overlap > 0 ? Math.round(overlap + 12) : 0;
+    if (lift !== state.lastLoreLift) {
+      state.lastLoreLift = lift;
+      loreEl.style.transform = lift > 0 ? `translate3d(0, ${-lift}px, 0)` : '';
     }
   }
 
@@ -668,20 +722,17 @@
     }
   }
 
-  function stepValue(pair, alpha, snap) {
-    if (snap || Math.abs(pair.target - pair.cur) < 0.0004) {
-      const changed = pair.cur !== pair.target;
-      pair.cur = pair.target;
-      return changed || snap;
-    }
-    pair.cur = lerp(pair.cur, pair.target, alpha);
-    return true;
-  }
-
   function tick(now) {
     state.rafId = 0;
 
-    if (state.tier === 'reduced') return;
+    if (document.hidden) return;
+    const sy = window.scrollY || window.pageYOffset || 0;
+
+    if (state.tier === 'reduced') {
+      updateHeader(sy, true);
+      updateLoreDock(sy);
+      return;
+    }
 
     const dt = state.lastTime ? clamp((now - state.lastTime) / 1000, 0.001, 0.05) : 0.016;
     state.lastTime = now;
@@ -689,47 +740,48 @@
     const snap = state.needsSnap;
     state.needsSnap = false;
 
+    updateHeader(sy, snap);
+    updateLoreDock(sy);
     computeTargets();
 
-    if (state.tier === 'lite') {
-      const railMoving = stepValue(state.rail, alpha, snap);
-      if (railMoving) updateRail(state.rail.cur);
-      if (Math.abs(state.rail.target - state.rail.cur) >= 0.0004) {
-        scheduleTick();
-      } else {
-        state.lastTime = 0;
+    let moving = false;
+    const step = (pair) => {
+      const settled = snap || Math.abs(pair.target - pair.cur) < 0.0004;
+      if (settled) {
+        const changed = pair.cur !== pair.target;
+        pair.cur = pair.target;
+        return changed || snap;
       }
+      pair.cur = lerp(pair.cur, pair.target, alpha);
+      moving = true;
+      return true;
+    };
+    const stepMany = (...pairs) => {
+      let dirty = false;
+      for (const pair of pairs) {
+        if (step(pair)) dirty = true;
+      }
+      return dirty;
+    };
+
+    if (step(state.rail)) updateRail(state.rail.cur);
+
+    if (state.tier === 'lite') {
+      if (moving) scheduleTick();
+      else state.lastTime = 0;
       return;
     }
 
-    let moving = false;
-
-    if (stepValue(state.rail, alpha, snap)) updateRail(state.rail.cur);
-    if (Math.abs(state.rail.target - state.rail.cur) >= 0.0004) moving = true;
-
     const active = state.activeKeys;
 
-    if (stepValue(state.hero, alpha, snap) || (snap && active.has('hero'))) {
-      updateHero(state.hero.cur);
-    }
-    if (Math.abs(state.hero.target - state.hero.cur) >= 0.0004) moving = true;
+    if (step(state.hero) || (snap && active.has('hero'))) updateHero(state.hero.cur);
+    if (step(state.intro) || (snap && active.has('intro'))) updateIntro(state.intro.cur);
 
-    if (stepValue(state.intro, alpha, snap) || (snap && active.has('intro'))) {
-      updateIntro(state.intro.cur);
-    }
-    if (Math.abs(state.intro.target - state.intro.cur) >= 0.0004) moving = true;
-
-    const d1 = stepValue(state.descentEnter, alpha, snap);
-    const d2 = stepValue(state.descentSticky, alpha, snap);
-    const d3 = stepValue(state.descentExit, alpha, snap);
-
-    // Pointer tilt interpolation for #descent
+    const descentDirty = stepMany(state.descentEnter, state.descentSticky, state.descentExit);
     let pointerMoved = false;
     if (descentEls && descentEls.tilt) {
       const pAlpha = 1 - Math.exp(-10 * dt);
-      const pxDiff = Math.abs(state.pointer.tx - state.pointer.x);
-      const pyDiff = Math.abs(state.pointer.ty - state.pointer.y);
-      if (pxDiff >= 0.001 || pyDiff >= 0.001) {
+      if (Math.abs(state.pointer.tx - state.pointer.x) >= 0.001 || Math.abs(state.pointer.ty - state.pointer.y) >= 0.001) {
         state.pointer.x = lerp(state.pointer.x, state.pointer.tx, pAlpha);
         state.pointer.y = lerp(state.pointer.y, state.pointer.ty, pAlpha);
         descentEls.tilt.style.setProperty('--pointer-x', `${(state.pointer.x * 7.5).toFixed(2)}deg`);
@@ -738,74 +790,16 @@
         moving = true;
       }
     }
-
-    if (d1 || d2 || d3 || pointerMoved || snap) {
+    if (descentDirty || pointerMoved || snap) {
       updateDescent(state.descentEnter.cur, state.descentSticky.cur, state.descentExit.cur);
     }
-    if (
-      Math.abs(state.descentEnter.target - state.descentEnter.cur) >= 0.0004 ||
-      Math.abs(state.descentSticky.target - state.descentSticky.cur) >= 0.0004 ||
-      Math.abs(state.descentExit.target - state.descentExit.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
 
-    const w1 = stepValue(state.worldEnter, alpha, snap);
-    const w2 = stepValue(state.worldTravel, alpha, snap);
-    if (w1 || w2 || snap) updateWorld(state.worldEnter.cur, state.worldTravel.cur);
-    if (
-      Math.abs(state.worldEnter.target - state.worldEnter.cur) >= 0.0004 ||
-      Math.abs(state.worldTravel.target - state.worldTravel.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
-
-    const sq1 = stepValue(state.squadEnter, alpha, snap);
-    const sq2 = stepValue(state.squadTravel, alpha, snap);
-    if (sq1 || sq2 || snap) updateSquad(state.squadEnter.cur, state.squadTravel.cur);
-    if (
-      Math.abs(state.squadEnter.target - state.squadEnter.cur) >= 0.0004 ||
-      Math.abs(state.squadTravel.target - state.squadTravel.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
-
-    const c1 = stepValue(state.combatEnter, alpha, snap);
-    const c2 = stepValue(state.combatTravel, alpha, snap);
-    if (c1 || c2 || snap) updateCombat(state.combatEnter.cur, state.combatTravel.cur);
-    if (
-      Math.abs(state.combatEnter.target - state.combatEnter.cur) >= 0.0004 ||
-      Math.abs(state.combatTravel.target - state.combatTravel.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
-
-    const st1 = stepValue(state.storySticky, alpha, snap);
-    const st2 = stepValue(state.storyEnter, alpha, snap);
-    if (st1 || st2 || snap) updateStory(state.storySticky.cur, state.storyEnter.cur);
-    if (
-      Math.abs(state.storySticky.target - state.storySticky.cur) >= 0.0004 ||
-      Math.abs(state.storyEnter.target - state.storyEnter.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
-
-    if (stepValue(state.pilgrimageEnter, alpha, snap) || snap) {
-      updatePilgrimage(state.pilgrimageEnter.cur);
-    }
-    if (Math.abs(state.pilgrimageEnter.target - state.pilgrimageEnter.cur) >= 0.0004) {
-      moving = true;
-    }
-
-    const sg1 = stepValue(state.signupEnter, alpha, snap);
-    const sg2 = stepValue(state.signupTravel, alpha, snap);
-    if (sg1 || sg2 || snap) updateSignup(state.signupEnter.cur, state.signupTravel.cur);
-    if (
-      Math.abs(state.signupEnter.target - state.signupEnter.cur) >= 0.0004 ||
-      Math.abs(state.signupTravel.target - state.signupTravel.cur) >= 0.0004
-    ) {
-      moving = true;
-    }
+    if (stepMany(state.worldEnter, state.worldTravel) || snap) updateWorld(state.worldEnter.cur, state.worldTravel.cur);
+    if (stepMany(state.squadEnter, state.squadTravel) || snap) updateSquad(state.squadEnter.cur, state.squadTravel.cur);
+    if (stepMany(state.combatEnter, state.combatTravel) || snap) updateCombat(state.combatEnter.cur, state.combatTravel.cur);
+    if (stepMany(state.storySticky, state.storyEnter) || snap) updateStory(state.storySticky.cur, state.storyEnter.cur);
+    if (step(state.pilgrimageEnter) || snap) updatePilgrimage(state.pilgrimageEnter.cur);
+    if (stepMany(state.signupEnter, state.signupTravel) || snap) updateSignup(state.signupEnter.cur, state.signupTravel.cur);
 
     if (moving) {
       scheduleTick();
@@ -815,7 +809,7 @@
   }
 
   function scheduleTick() {
-    if (!state.rafId && state.tier !== 'reduced') {
+    if (!state.rafId) {
       state.rafId = window.requestAnimationFrame(tick);
     }
   }
@@ -876,6 +870,8 @@
       rootEl.classList.add('g13-motion-reduced');
       disableLiteReveals();
       resetAllFullStyles();
+      measureAll();
+      scheduleTick();
       return;
     }
 
@@ -910,31 +906,42 @@
   }
 
   let resizeRaf = 0;
-  function requestMeasure() {
+  function requestMeasure(snap = false) {
     if (resizeRaf) return;
     resizeRaf = window.requestAnimationFrame(() => {
       resizeRaf = 0;
       measureAll();
-      state.needsSnap = true;
+      if (snap) state.needsSnap = true;
       scheduleTick();
     });
   }
 
   if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver(requestMeasure);
+    const ro = new ResizeObserver(() => requestMeasure(false));
     ro.observe(document.body);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) scheduleTick();
+  });
+
+  if (loreEl) {
+    const loreToggleBtn = document.getElementById('loreToggle');
+    const loreCloseBtn = document.getElementById('loreClose');
+    if (loreToggleBtn) loreToggleBtn.addEventListener('click', () => window.requestAnimationFrame(scheduleTick));
+    if (loreCloseBtn) loreCloseBtn.addEventListener('click', () => window.requestAnimationFrame(scheduleTick));
   }
 
   window.addEventListener('scroll', scheduleTick, { passive: true });
   window.addEventListener('resize', () => {
     const nextTier = resolveTier();
     if (nextTier !== state.tier) applyTier(nextTier);
-    else requestMeasure();
+    else requestMeasure(true);
   }, { passive: true });
 
-  window.addEventListener('load', requestMeasure, { once: true });
+  window.addEventListener('load', () => requestMeasure(true), { once: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(requestMeasure);
+    document.fonts.ready.then(() => requestMeasure(false));
   }
 
   function syncTier() {

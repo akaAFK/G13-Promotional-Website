@@ -3,48 +3,66 @@
     "id": "captain",
     "name": "THE CAPTAIN",
     "role": "PLAYER CHARACTER / BRAWLER",
+    "sim_role": "Brawler / Lead",
     "style": "Hand-to-hand · Dirty tricks · Improvisation",
     "bio": "Violent, magnetic, and never short of a bad idea. The Captain fights like the rules were written for someone else.",
-    "tags": ["brawler", "fists", "brutal", "improvisation", "close combat", "aggressive", "leader", "FINISHING MOVES"]
+    "specialty": "Dirty hand-to-hand, dodges, improvised weapons, spark of raw magic",
+    "tags": ["brawler", "fists", "brutal", "improvisation", "close combat", "aggressive", "leader", "FINISHING MOVES"],
+    "stats": { "melee": 9, "engineering": 3, "stealth": 5, "magic": 3, "logistics": 6, "noise": 6 }
   },
   {
     "id": "tim",
     "name": "TIM",
     "role": "ENGINEER / TACTICIAN",
+    "sim_role": "Engineer / Tactician",
     "style": "Demolitions · Traps · Field engineering",
     "bio": "A pragmatic carpenter who can turn scrap into shelter — or a room full of fire. Carries more explosives than patience.",
-    "tags": ["engineer", "traps", "demolition", "explosives", "tactics", "environment weapons", "STRATEGY", "scrap"]
+    "specialty": "Field carpentry, steam mechanisms, scrap artifacts, molotovs & grenades",
+    "tags": ["engineer", "traps", "demolition", "explosives", "tactics", "environment weapons", "STRATEGY", "scrap"],
+    "stats": { "melee": 4, "engineering": 10, "stealth": 6, "magic": 5, "logistics": 6, "noise": 5 }
   },
   {
     "id": "pistachio",
     "name": "PISTACHIO",
     "role": "FORMER NOBLE / MAGE",
+    "sim_role": "Fallen Noble / Mage",
     "style": "Ranged magic · Crystal processors · Study",
     "bio": "A fallen noble with a scholar's curiosity and questionable lab etiquette. Dissects corpses, calibrates crystals, asks no permission.",
-    "tags": ["mage", "magic", "crystals", "ranged", "scholar", "science", "study", "experiments"]
+    "specialty": "Ranged spells, crystal processor calibration, corpse & tech dissection",
+    "tags": ["mage", "magic", "crystals", "ranged", "scholar", "science", "study", "experiments"],
+    "stats": { "melee": 3, "engineering": 7, "stealth": 5, "magic": 10, "logistics": 4, "noise": 4 }
   },
   {
     "id": "kevin",
     "name": "KEVIN",
     "role": "SCOUT / ASSASSIN",
+    "sim_role": "Scout / Saboteur",
     "style": "Stealth · Archery · Sabotage",
     "bio": "Quiet feet, steady hands, and a talent for making problems disappear before anyone knows they existed.",
-    "tags": ["stealth", "scout", "assassin", "archery", "sabotage", "silent", "LIMB MUTILATION", "quiet"]
+    "specialty": "Silent knife & bow strikes, sabotage, demolition charges, recon",
+    "tags": ["stealth", "scout", "assassin", "archery", "sabotage", "silent", "LIMB MUTILATION", "quiet"],
+    "stats": { "melee": 6, "engineering": 5, "stealth": 10, "magic": 2, "logistics": 5, "noise": 1 }
   },
   {
     "id": "pete",
     "name": "PETE",
     "role": "HEAVY WARRIOR / QUARTERMASTER",
+    "sim_role": "Heavy / Quartermaster",
     "style": "Two-handed steel · Logistics · Loud opinions",
     "bio": "A walking barricade with a giant sword and a bigger mouth. Keeps the supplies moving and everyone thoroughly annoyed.",
-    "tags": ["heavy", "warrior", "sword", "tank", "logistics", "defense", "loud", "two-handed"]
+    "specialty": "Two-handed greatsword, trade & supplies, loud morale & tactical anchor",
+    "tags": ["heavy", "warrior", "sword", "tank", "logistics", "defense", "loud", "two-handed"],
+    "stats": { "melee": 9, "engineering": 3, "stealth": 2, "magic": 1, "logistics": 10, "noise": 8 }
   },
   {
     "id": "dusya",
     "name": "GRANDMA DUSYA",
     "role": "PYROMANCER / GRANDMOTHER",
+    "sim_role": "Pyromancer / Steam Vet",
     "style": "Fire magic · Unstable wisdom · Arson",
     "bio": "Sweet as tea until something moves. Then the room is on fire, the furniture is gone, and she's asking who wants a biscuit.",
-    "tags": ["fire", "pyromancer", "burn", "arson", "chaos", "grandmother", "unstable", "magic"]
+    "specialty": "Fearless arson, volatile fire magic, old-school steam boiler instincts",
+    "tags": ["fire", "pyromancer", "burn", "arson", "chaos", "grandmother", "unstable", "magic"],
+    "stats": { "melee": 4, "engineering": 6, "stealth": 2, "magic": 10, "logistics": 5, "noise": 9 }
   }
 ]

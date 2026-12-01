@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from . import models  # noqa: F401 - registered before create_all
@@ -67,9 +68,20 @@ app.include_router(pilgrimage.router)
 
 
 @app.get("/api/health")
-def health() -> dict:
-    with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
+def health():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "degraded",
+                "database": f"unavailable: {exc}",
+                "stripe_mode": stripe_service.active_mode(),
+                "pilgrimage_ml": "ready",
+            },
+        )
     return {
         "status": "ok",
         "database": "connected",
