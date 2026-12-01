@@ -288,9 +288,177 @@
         <h2>THE SURFACE<br/>WON'T <em>WELCOME</em><br/>YOU.</h2>
         <p>Raised by a worn-out dog of war in an underground cavern sanctuary, a group of orphans embarks on a brutal pilgrimage across the surface.</p>
         <p class="story-emphasis">No moral lectures. No grand heroic illusions. Just blood, self-made justice, and survival.</p>
-        <a class="text-link" href="#signup">STAY CLOSE TO THE FIRE <span>↗</span></a>
+        <div class="story-actions">
+          <a class="text-link" href="#pilgrimage">SIMULATE YOUR PILGRIMAGE <span>↘</span></a>
+          <a class="text-link" href="#signup">STAY CLOSE TO THE FIRE <span>↗</span></a>
+        </div>
       </div>
       <div class="story-side-mark">G13 <span>—</span> THE DESCENT</div>
+    </section>
+
+    <section class="section pilgrimage-section" id="pilgrimage" data-scroll-scene="pilgrimage">
+      <div class="section-heading pilgrimage-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ML / EXPEDITION SURVIVAL PREDICTOR</div>
+          <h2>THE PILGRIMAGE<br/><em>SIMULATOR.</em></h2>
+        </div>
+        <p class="section-intro">Configure your surface raiding party, tactics, and route threats. A trained scikit-learn model forecasts survival odds, injury risk, and sector-by-sector outcomes.</p>
+      </div>
+
+      <div class="pilgrimage-shell" id="pilgrimageSim">
+        <div class="sim-controls">
+          <div class="sim-block">
+            <div class="sim-block__head">
+              <span>01 / ASSEMBLE THE CREW</span>
+              <small id="simMemberHint">PICK 1 TO 6 SURVIVORS TO SHAPE SQUAD CAPABILITIES.</small>
+            </div>
+            <div class="sim-squad-grid" id="simSquadGrid">
+              <button type="button" class="sim-member is-selected" data-sim-member="captain" aria-pressed="true">
+                <strong>THE CAPTAIN</strong>
+                <span>Brawler · Dirty Tricks</span>
+                <small>MELEE 9 · STEALTH 5</small>
+              </button>
+              <button type="button" class="sim-member is-selected" data-sim-member="tim" aria-pressed="true">
+                <strong>TIM</strong>
+                <span>Engineer · Traps</span>
+                <small>ENG 10 · MAGIC 5</small>
+              </button>
+              <button type="button" class="sim-member" data-sim-member="pistachio" aria-pressed="false">
+                <strong>PISTACHIO</strong>
+                <span>Mage · Crystal Tech</span>
+                <small>MAGIC 10 · ENG 7</small>
+              </button>
+              <button type="button" class="sim-member is-selected" data-sim-member="kevin" aria-pressed="true">
+                <strong>KEVIN</strong>
+                <span>Scout · Sabotage</span>
+                <small>STEALTH 10 · NOISE 1</small>
+              </button>
+              <button type="button" class="sim-member" data-sim-member="pete" aria-pressed="false">
+                <strong>PETE</strong>
+                <span>Heavy · Supplies</span>
+                <small>MELEE 9 · LOG 10</small>
+              </button>
+              <button type="button" class="sim-member" data-sim-member="dusya" aria-pressed="false">
+                <strong>GRANDMA DUSYA</strong>
+                <span>Pyro · Steam Vet</span>
+                <small>MAGIC 10 · NOISE 9</small>
+              </button>
+            </div>
+
+            <div class="sim-meters" aria-label="Squad capability profile">
+              <div class="sim-meter"><div><span>MELEE</span><b>0</b></div><i><b id="meterMelee"></b></i></div>
+              <div class="sim-meter"><div><span>ENGINEERING</span><b>0</b></div><i><b id="meterEng"></b></i></div>
+              <div class="sim-meter"><div><span>STEALTH</span><b>0</b></div><i><b id="meterStealth"></b></i></div>
+              <div class="sim-meter"><div><span>MAGIC / FIRE</span><b>0</b></div><i><b id="meterMagic"></b></i></div>
+              <div class="sim-meter"><div><span>LOGISTICS</span><b>0</b></div><i><b id="meterLogistics"></b></i></div>
+            </div>
+          </div>
+
+          <div class="sim-block">
+            <div class="sim-block__head">
+              <span>02 / TACTICAL DOCTRINE</span>
+              <small>CHOOSE HOW THE ORPHANS BREAK THROUGH</small>
+            </div>
+            <div class="sim-tactics" id="simTactics">
+              <button type="button" class="sim-tactic" data-sim-tactic="assault" aria-pressed="false">
+                <strong>OPEN ASSAULT</strong>
+                <span>Brute steel, fire &amp; room weapons</span>
+              </button>
+              <button type="button" class="sim-tactic is-selected" data-sim-tactic="stealth" aria-pressed="true">
+                <strong>STEALTH &amp; SABOTAGE</strong>
+                <span>Bypass patrols &amp; disarm traps</span>
+              </button>
+              <button type="button" class="sim-tactic" data-sim-tactic="extortion" aria-pressed="false">
+                <strong>EXTORTION &amp; DEALS</strong>
+                <span>Barter scrap, hostages &amp; fear</span>
+              </button>
+              <button type="button" class="sim-tactic" data-sim-tactic="vigilante" aria-pressed="false">
+                <strong>BRUTAL JUSTICE</strong>
+                <span>Executions &amp; merciless deterrence</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-block sim-params">
+            <div class="sim-field">
+              <label for="simRoute">03 / ROUTE SECTOR</label>
+              <select id="simRoute">
+                <option value="cavern_exit">Sanctuary Breach — Subterranean Tunnels</option>
+                <option value="ash_settlements" selected>Ash Settlements — Lawless Outposts</option>
+                <option value="steam_viaduct">Steam Viaduct — Pressurized Catwalks</option>
+                <option value="slaver_convoy">Slaver &amp; Corp Convoy — Armored Road</option>
+              </select>
+            </div>
+            <div class="sim-field">
+              <label for="simThreat">04 / PRIMARY THREAT</label>
+              <select id="simThreat">
+                <option value="patrols" selected>Armed Surface Patrols</option>
+                <option value="traps">Steam Traps &amp; Boiler Mines</option>
+                <option value="slavers">Slaver Raiders &amp; Ambushers</option>
+                <option value="adaptive_armor">Adaptive Armored Enforcers</option>
+              </select>
+            </div>
+            <div class="sim-field">
+              <label for="simFocus">05 / GEAR EMPHASIS</label>
+              <select id="simFocus">
+                <option value="balanced" selected>Balanced Loadout</option>
+                <option value="melee">Close-Quarters Aggression</option>
+                <option value="engineering">Explosives &amp; Engineering</option>
+                <option value="stealth">Recon &amp; Silent Entry</option>
+                <option value="magic">Crystal &amp; Fire Arcana</option>
+                <option value="logistics">Supplies &amp; Barter</option>
+              </select>
+            </div>
+            <div class="sim-sliders">
+              <label class="sim-slider">
+                <span>SUPPLY RESERVE <strong id="simSupplyVal">65%</strong></span>
+                <input id="simSupply" type="range" min="10" max="100" value="65" />
+              </label>
+              <label class="sim-slider">
+                <span>RUTHLESSNESS / SELF-MADE JUSTICE <strong id="simRuthlessVal">55%</strong></span>
+                <input id="simRuthless" type="range" min="10" max="100" value="55" />
+              </label>
+            </div>
+          </div>
+
+          <button class="button button-primary sim-submit" id="simRunBtn" type="button">
+            RUN SURVIVAL FORECAST <span class="arrow">↗</span>
+          </button>
+        </div>
+
+        <div class="sim-output" id="simResults" aria-live="polite">
+          <div class="sim-output__top">
+            <span class="sim-badge" id="simModelBadge">INITIALIZING MODEL...</span>
+            <span class="sim-verdict-tag" id="simVerdictTitle">—</span>
+          </div>
+
+          <div class="sim-score-card">
+            <div class="sim-score-main">
+              <small>SURVIVAL PROBABILITY</small>
+              <strong id="simSurvivalScore">--%</strong>
+            </div>
+            <div class="sim-score-bar"><i><b id="simSurvivalBar"></b></i></div>
+            <p id="simVerdictSummary">Configure your crew and route to run the expedition model.</p>
+          </div>
+
+          <div class="sim-risks">
+            <div class="sim-risk-box">
+              <span>INJURY RISK</span>
+              <strong id="simInjuryRisk">--%</strong>
+            </div>
+            <div class="sim-risk-box">
+              <span>CASUALTY RISK</span>
+              <strong id="simLossRisk">--%</strong>
+            </div>
+          </div>
+
+          <div class="sim-subhead">KEY OUTCOME DRIVERS</div>
+          <ul class="sim-factors" id="simFactors"></ul>
+
+          <div class="sim-subhead">EXPEDITION CHRONICLE</div>
+          <div class="sim-stages" id="simStages"></div>
+        </div>
+      </div>
     </section>
 
     <section class="signup-section" id="signup" data-scroll-scene="signup">
@@ -307,20 +475,51 @@
         <div class="form-message" id="formMessage" role="status" aria-live="polite">NO SPAM. NO PROPHECIES. JUST G13 NEWS.</div>
 
         <div class="preorder-box">
-          <div class="eyebrow"><span class="eyebrow-line"></span> DEMO PRE-ORDER / STRIPE TEST FLOW</div>
-          <h3>SECURE YOUR <em>COPY.</em></h3>
+          <div class="preorder-head">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> STRIPE CHECKOUT / EDITIONS &amp; MERCH</div>
+              <h3>SECURE YOUR <em>COPY.</em></h3>
+            </div>
+            <span class="stripe-mode-badge" id="stripeModeBadge">STRIPE CHECKOUT</span>
+          </div>
+
+          <div class="payment-return-banner" id="paymentReturnBanner" hidden role="status" aria-live="polite"></div>
+
+          <div class="edition-grid" id="preorderCatalog" role="radiogroup" aria-label="Select G13 edition or merch pack">
+            <button type="button" class="edition-card is-selected" data-edition="STANDARD" data-price="1999" aria-checked="true" role="radio">
+              <div class="edition-card__top"><span>GAME EDITION</span><strong>$19.99</strong></div>
+              <h4>STANDARD</h4>
+              <p>Digital release on PC / Steam / Epic + Underground OST.</p>
+            </button>
+            <button type="button" class="edition-card" data-edition="SUPPORTER" data-price="3499" aria-checked="false" role="radio">
+              <div class="edition-card__top"><span>PROJECT SUPPORT</span><strong>$34.99</strong></div>
+              <h4>SUPPORTER PACK</h4>
+              <p>Base game + Digital Lore Codex, annotated crew dossiers &amp; supporter badge.</p>
+            </button>
+            <button type="button" class="edition-card" data-edition="MERCH" data-price="4999" aria-checked="false" role="radio">
+              <div class="edition-card__top"><span>PHYSICAL MERCH</span><strong>$49.99</strong></div>
+              <h4>13° BELOW MERCH</h4>
+              <p>Heavyweight Sanctuary ash-black tee + cast brass G13 enamel pin.</p>
+            </button>
+            <button type="button" class="edition-card" data-edition="COLLECTOR" data-price="7999" aria-checked="false" role="radio">
+              <div class="edition-card__top"><span>COLLECTOR&apos;S PACK</span><strong>$79.99</strong></div>
+              <h4>COLLECTOR</h4>
+              <p>Supporter Pack + etched steel tunnel map, Captain relic pin &amp; playtest key.</p>
+            </button>
+          </div>
+
           <form class="preorder-form" id="preorderForm">
+            <input type="hidden" id="preorderEdition" name="edition" value="STANDARD" />
             <label class="sr-only" for="preorderEmail">Email address</label>
-            <input id="preorderEmail" name="email" type="email" placeholder="YOUR EMAIL ADDRESS" autocomplete="email" required />
-            <label class="sr-only" for="preorderEdition">Edition</label>
-            <select id="preorderEdition" name="edition">
-              <option value="STANDARD">STANDARD — $19.99</option>
-              <option value="DELUXE">DELUXE — $39.99</option>
-              <option value="COLLECTOR">COLLECTOR — $99.99</option>
+            <input id="preorderEmail" name="email" type="email" placeholder="YOUR EMAIL FOR RECEIPT &amp; KEY" autocomplete="email" required />
+            <label class="sr-only" for="preorderFlow">Stripe Flow</label>
+            <select id="preorderFlow" name="flow" aria-label="Payment flow">
+              <option value="checkout_session">Stripe Checkout Session</option>
+              <option value="payment_intent">Stripe Payment Intent (Inline)</option>
             </select>
-            <button type="submit">PRE-ORDER <span>↗</span></button>
+            <button type="submit" id="preorderSubmitBtn">PAY WITH STRIPE — $19.99 <span>↗</span></button>
           </form>
-          <div class="form-message" id="preorderMessage" role="status">MOCK PAYMENT ONLY — TEST CARD 4242 4242 4242 4242. NO REAL CHARGE.</div>
+          <div class="form-message" id="preorderMessage" role="status">SUPPORTS STRIPE TEST/LIVE KEYS VIA .ENV OR DEMO TEST CARD 4242 4242 4242 4242.</div>
         </div>
       </div>
       <div class="signup-meta"><div class="platforms"><span>IN DEVELOPMENT FOR</span><strong>PC</strong><i></i><strong>STEAM</strong><i></i><strong>EPIC GAMES STORE</strong></div><div class="rating"><strong>18<span>+</span></strong><span>EXTREME VIOLENCE<br/>GORE / BLOOD</span></div></div>
@@ -361,6 +560,7 @@
   <script src="./api.js"></script>
   <script src="./script.js"></script>
   <script src="./app.js"></script>
+  <script src="./pilgrimage-sim.js"></script>
   <script src="./scroll-scene.js"></script>
 </body>
 </html>

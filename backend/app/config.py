@@ -33,6 +33,21 @@ class Settings(BaseSettings):
     GMAIL_APP_PASSWORD: str = ""
     MAIL_FROM_NAME: str = "G13 Project"
 
+    # Stripe configuration (never hardcode real secret keys)
+    STRIPE_MODE: str = "auto"  # auto | demo | stripe
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_PUBLISHABLE_KEY: str = Field(
+        default="",
+        validation_alias=AliasChoices("VITE_STRIPE_PUBLISHABLE_KEY", "STRIPE_PUBLISHABLE_KEY"),
+    )
+    STRIPE_WEBHOOK_SECRET: str = ""
+    STRIPE_SUCCESS_URL: str = (
+        "http://localhost:8080/checkout.html?status=success&session_id={CHECKOUT_SESSION_ID}&order_id={ORDER_ID}"
+    )
+    STRIPE_CANCEL_URL: str = (
+        "http://localhost:8080/checkout.html?status=cancel&order_id={ORDER_ID}"
+    )
+
     CORS_ORIGINS: str = "*"
 
     @property

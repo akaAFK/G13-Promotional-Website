@@ -625,6 +625,9 @@ html.g13-motion-lite [data-lite-reveal].is-revealed {
   .character-image img,
   .mechanics-panel,
   .story-copy > *,
+  .pilgrimage-heading > div,
+  .pilgrimage-heading .section-intro,
+  .pilgrimage-shell,
   .signup-ornament {
     transform: none !important;
     opacity: 1 !important;
@@ -634,5 +637,687 @@ html.g13-motion-lite [data-lite-reveal].is-revealed {
 
   .g13-scene__beats {
     display: none;
+  }
+}
+
+/* --- Story dual CTA spacing --- */
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.story-actions .text-link {
+  margin-top: 0;
+}
+
+/* --- The Pilgrimage ML Simulator --- */
+.pilgrimage-section {
+  padding-top: 115px;
+  padding-bottom: 120px;
+}
+
+.pilgrimage-shell {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.sim-controls,
+.sim-output {
+  background: linear-gradient(145deg, rgba(24, 21, 22, .94), rgba(12, 11, 13, .96));
+  border: 1px solid rgba(212, 175, 55, .24);
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, .35);
+}
+
+.sim-block + .sim-block {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(232, 224, 208, .09);
+}
+
+.sim-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.sim-block__head span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--brass);
+}
+
+.sim-block__head small {
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  color: #82786d;
+}
+
+.sim-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.sim-member {
+  text-align: left;
+  padding: 12px 13px;
+  border: 1px solid rgba(232, 224, 208, .12);
+  background: rgba(255, 255, 255, .02);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.sim-member:hover {
+  border-color: rgba(212, 175, 55, .5);
+  transform: translateY(-2px);
+}
+
+.sim-member.is-selected {
+  border-color: var(--brass);
+  background: linear-gradient(145deg, rgba(139, 0, 0, .28), rgba(212, 175, 55, .08));
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .2);
+}
+
+.sim-member strong {
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: .4px;
+  color: var(--bone);
+}
+
+.sim-member span {
+  font-size: 9px;
+  color: #b79c63;
+}
+
+.sim-member small {
+  font-size: 7px;
+  letter-spacing: 1.1px;
+  color: #80766b;
+  margin-top: 2px;
+}
+
+.sim-meters {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.sim-meter > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #9e9386;
+  margin-bottom: 6px;
+}
+
+.sim-meter > div b {
+  color: var(--brass);
+}
+
+.sim-meter i {
+  display: block;
+  height: 4px;
+  background: rgba(232, 224, 208, .08);
+  overflow: hidden;
+}
+
+.sim-meter i b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #8b0000, #d4af37);
+  transition: width .3s var(--ease);
+}
+
+.sim-tactics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.sim-tactic {
+  text-align: left;
+  padding: 13px 14px;
+  border: 1px solid rgba(232, 224, 208, .12);
+  background: rgba(255, 255, 255, .02);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color .2s, background .2s;
+}
+
+.sim-tactic:hover {
+  border-color: rgba(212, 175, 55, .45);
+}
+
+.sim-tactic.is-selected {
+  border-color: #b31217;
+  background: linear-gradient(90deg, rgba(139, 0, 0, .36), rgba(16, 14, 15, .4));
+}
+
+.sim-tactic strong {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--bone);
+}
+
+.sim-tactic span {
+  font-size: 9px;
+  line-height: 1.5;
+  color: #958b7f;
+}
+
+.sim-params {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.sim-field label {
+  display: block;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: var(--brass);
+  margin-bottom: 8px;
+}
+
+.sim-field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 11px;
+  background: rgba(8, 8, 10, .75);
+  border: 1px solid rgba(212, 175, 55, .32);
+  color: var(--bone);
+  font-size: 10px;
+  font-weight: 600;
+  outline: none;
+}
+
+.sim-field select option {
+  background: #141214;
+}
+
+.sim-field select:focus {
+  border-color: var(--brass);
+}
+
+.sim-sliders {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.sim-slider span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #a99f93;
+  margin-bottom: 7px;
+}
+
+.sim-slider span strong {
+  color: var(--brass);
+}
+
+.sim-slider input[type="range"] {
+  width: 100%;
+  accent-color: #b31217;
+  cursor: pointer;
+}
+
+.sim-submit {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.sim-output__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.sim-badge {
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  padding: 5px 9px;
+  border: 1px solid rgba(212, 175, 55, .36);
+  color: #cbb070;
+}
+
+.sim-badge.is-live {
+  border-color: rgba(114, 198, 134, .5);
+  color: #9be0ad;
+  background: rgba(45, 110, 62, .15);
+}
+
+.sim-verdict-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--bone);
+}
+
+.sim-score-card {
+  padding: 18px;
+  border: 1px solid rgba(212, 175, 55, .24);
+  background: rgba(8, 8, 10, .55);
+}
+
+.sim-score-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sim-score-main small {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: #978d82;
+}
+
+.sim-score-main strong {
+  font-family: var(--display);
+  font-size: 42px;
+  line-height: 1;
+  color: var(--brass);
+}
+
+.sim-score-main strong[data-tier="low"] {
+  color: #d94c42;
+}
+
+.sim-score-bar {
+  margin: 12px 0;
+  height: 6px;
+  background: rgba(255, 255, 255, .07);
+}
+
+.sim-score-bar i,
+.sim-score-bar b {
+  display: block;
+  height: 100%;
+}
+
+.sim-score-bar b {
+  width: 0;
+  background: linear-gradient(90deg, #8b0000, #d4af37);
+  transition: width .4s var(--ease);
+}
+
+.sim-score-bar b[data-tier="low"] {
+  background: linear-gradient(90deg, #640b0b, #d94c42);
+}
+
+.sim-score-card p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.75;
+  color: #a69c90;
+}
+
+.sim-risks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sim-risk-box {
+  padding: 12px 14px;
+  border: 1px solid rgba(232, 224, 208, .1);
+  background: rgba(8, 8, 10, .42);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sim-risk-box span {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: #8f857a;
+}
+
+.sim-risk-box strong {
+  font-family: var(--display);
+  font-size: 20px;
+  color: #e0d3bd;
+}
+
+.sim-subhead {
+  margin: 20px 0 10px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--brass);
+}
+
+.sim-factors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-factor {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: 9px;
+  border: 1px solid rgba(232, 224, 208, .08);
+  background: rgba(255, 255, 255, .015);
+}
+
+.sim-factor--positive strong {
+  color: #d4af37;
+}
+
+.sim-factor--risk strong {
+  color: #e36b59;
+}
+
+.sim-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sim-stage {
+  padding: 12px 14px;
+  border-left: 2px solid rgba(212, 175, 55, .45);
+  background: rgba(8, 8, 10, .48);
+}
+
+.sim-stage__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #8b8176;
+}
+
+.sim-stage__status.is-success {
+  color: #9be0ad;
+}
+
+.sim-stage__status.is-costly {
+  color: var(--brass);
+}
+
+.sim-stage__status.is-critical,
+.sim-stage__status.is-failed {
+  color: #e36b59;
+}
+
+.sim-stage strong {
+  display: block;
+  margin: 5px 0 4px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--bone);
+}
+
+.sim-stage p {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.65;
+  color: #9f9589;
+}
+
+/* --- Stripe Edition & Merch Cards + Checkout upgrades --- */
+.preorder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.preorder-head h3 {
+  margin-bottom: 0;
+}
+
+.stripe-mode-badge {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--brass);
+  border: 1px solid rgba(212, 175, 55, .4);
+  padding: 7px 11px;
+  background: rgba(12, 11, 13, .65);
+}
+
+.stripe-mode-badge.is-live {
+  color: #9be0ad;
+  border-color: rgba(114, 198, 134, .48);
+}
+
+.payment-return-banner {
+  margin: 0 0 18px;
+  padding: 13px 16px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  border: 1px solid rgba(212, 175, 55, .4);
+  background: rgba(18, 16, 17, .85);
+}
+
+.payment-return-banner.is-success {
+  border-color: rgba(114, 198, 134, .55);
+  color: #9be0ad;
+}
+
+.payment-return-banner.is-cancel {
+  border-color: rgba(212, 175, 55, .6);
+  color: var(--brass);
+}
+
+.payment-return-banner.is-error {
+  border-color: rgba(227, 107, 89, .6);
+  color: #e36b59;
+}
+
+.edition-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+  max-width: 820px;
+}
+
+.edition-card {
+  text-align: left;
+  padding: 15px 14px;
+  background: rgba(12, 11, 13, .62);
+  border: 1px solid rgba(232, 224, 208, .13);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color .2s, transform .2s, background .2s;
+}
+
+.edition-card:hover {
+  border-color: rgba(212, 175, 55, .5);
+  transform: translateY(-2px);
+}
+
+.edition-card.is-selected {
+  border-color: var(--brass);
+  background: linear-gradient(155deg, rgba(139, 0, 0, .28), rgba(14, 12, 14, .88));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(212, 175, 55, .25);
+}
+
+.edition-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.edition-card__top span {
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--brass);
+}
+
+.edition-card__top strong {
+  font-family: var(--display);
+  font-size: 14px;
+  color: var(--bone);
+}
+
+.edition-card h4 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--bone);
+}
+
+.edition-card p {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.65;
+  color: #9b9185;
+}
+
+.preorder-form {
+  max-width: 820px;
+}
+
+.preorder-form select {
+  line-height: 48px;
+}
+
+.checkout-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.checkout-actions .checkout-pay-btn {
+  margin-top: 0;
+  flex: 1 1 200px;
+}
+
+.checkout-cancel-btn {
+  flex: 0 1 auto;
+}
+
+.checkout-cancelled {
+  text-align: center;
+  padding: 28px 10px;
+}
+
+.checkout-cancel-mark {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  border: 1px solid #b31217;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #e36b59;
+  font-size: 24px;
+}
+
+.checkout-cancelled h2 {
+  font-family: var(--display);
+  font-size: 26px;
+  margin: 0 0 12px;
+}
+
+.checkout-cancelled h2 em {
+  font-style: normal;
+  color: #b02b28;
+}
+
+.checkout-cancelled p {
+  font-size: 10px;
+  line-height: 1.9;
+  color: #a79d91;
+  margin-bottom: 20px;
+}
+
+.stripe-card-mount {
+  padding: 13px 12px;
+  background: #0e0d0e;
+  border: 1px solid rgba(212, 175, 55, .4);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1020px) {
+  .pilgrimage-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .edition-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .pilgrimage-section {
+    padding-top: 80px;
+    padding-bottom: 85px;
+  }
+
+  .sim-squad-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sim-meters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sim-tactics,
+  .sim-params,
+  .sim-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .sim-squad-grid,
+  .edition-grid,
+  .sim-risks {
+    grid-template-columns: 1fr;
   }
 }
