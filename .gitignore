@@ -25,7 +25,8 @@ build/
 *.sqlite3
 *.db
 
-# ML models and large artifacts
+# ML models, generated datasets, and large artifacts
+ml/data/*.csv
 ml/models/*
 !ml/models/.gitkeep
 *.onnx

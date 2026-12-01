@@ -131,14 +131,16 @@
   // Mobile navigation
   const menuToggle = document.getElementById('menuToggle');
   const mainNav = document.getElementById('mainNav');
-  menuToggle.addEventListener('click', () => {
-    const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+  function setMenuOpen(open) {
     menuToggle.setAttribute('aria-expanded', String(open));
     mainNav.classList.toggle('open', open);
+    document.documentElement.classList.toggle('g13-menu-open', open);
+  }
+  menuToggle.addEventListener('click', () => {
+    setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
   });
   mainNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-    menuToggle.setAttribute('aria-expanded', 'false');
-    mainNav.classList.remove('open');
+    setMenuOpen(false);
   }));
 
   // Trailer modal (placeholder until production footage is supplied)
@@ -216,6 +218,25 @@
         drawFrame(0, true);
       }
 
+      function makeEmberSprite(rgb) {
+        const sprite = document.createElement('canvas');
+        sprite.width = 24;
+        sprite.height = 24;
+        const sctx = sprite.getContext('2d');
+        if (!sctx) return sprite;
+        const grad = sctx.createRadialGradient(12, 12, 0.5, 12, 12, 12);
+        grad.addColorStop(0, `rgba(${rgb}, 1)`);
+        grad.addColorStop(0.26, `rgba(${rgb}, 0.72)`);
+        grad.addColorStop(0.6, `rgba(${rgb}, 0.16)`);
+        grad.addColorStop(1, `rgba(${rgb}, 0)`);
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, 24, 24);
+        return sprite;
+      }
+
+      const goldSprite = makeEmberSprite('212,175,55');
+      const emberSprite = makeEmberSprite('235,91,43');
+
       function drawFrame(time, staticFrame = false) {
         ctx.clearRect(0, 0, width, height);
         const parallaxX = (pointer.x - 0.5) * 8;
@@ -229,24 +250,30 @@
           }
           const twinkle = reducedMotion ? 1 : (0.72 + Math.sin(time * 0.002 + p.phase) * 0.22);
           const alpha = p.alpha * twinkle;
-          const color = p.gold ? '212,175,55' : '235,91,43';
-          ctx.beginPath();
-          ctx.fillStyle = `rgba(${color},${alpha})`;
-          ctx.shadowBlur = p.spark ? 13 : 7;
-          ctx.shadowColor = p.gold ? 'rgba(212,175,55,.5)' : 'rgba(220,55,25,.55)';
-          ctx.arc(p.x + parallaxX * 0.12, p.y + parallaxY * 0.12, p.radius, 0, Math.PI * 2);
-          ctx.fill();
+          const drawX = p.x + parallaxX * 0.12;
+          const drawY = p.y + parallaxY * 0.12;
+          const spriteSize = p.radius * (p.spark ? 9.5 : 7.0);
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(
+            p.gold ? goldSprite : emberSprite,
+            drawX - spriteSize * 0.5,
+            drawY - spriteSize * 0.5,
+            spriteSize,
+            spriteSize
+          );
 
           if (p.spark && !reducedMotion) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(235,115,48,${alpha * 0.48})`;
+            ctx.strokeStyle = 'rgb(235,115,48)';
+            ctx.globalAlpha = alpha * 0.48;
             ctx.lineWidth = 0.7;
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.drift * 7, p.y + 5 + p.speed * 8);
+            ctx.moveTo(drawX, drawY);
+            ctx.lineTo(drawX - p.drift * 7, drawY + 5 + p.speed * 8);
             ctx.stroke();
           }
         }
-        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
       }
 
       function animate(time) {
@@ -306,5 +333,19 @@
       else startAnimation();
     }
   }
+
+  // Smooth in-page anchor clicks (while keeping external #hash landings instantaneous)
+  const reduceScroll = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reduceScroll.matches ? 'auto' : 'smooth', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', hash);
+  });
 
 })();
